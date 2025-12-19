@@ -1,0 +1,16 @@
+# Core data processing
+pandas>=2.0.0
+
+# Kafka
+kafka-python>=2.0.2
+
+# HTTP requests
+requests>=2.31.0
+
+# Timezone handling
+pytz>=2023.3
+
+# Airflow (optional, for DAG orchestration)
+apache-airflow>=2.8.0
+
+# SQLite is included with Python (no install needed)
