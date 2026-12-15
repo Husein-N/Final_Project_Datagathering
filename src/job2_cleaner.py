@@ -79,4 +79,4 @@ def run():
 
     print(f"Inserted {len(df)} cleaned records into SQLite.")
 if __name__ == "__main__":
-run()
+    run()
