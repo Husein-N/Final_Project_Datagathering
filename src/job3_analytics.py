@@ -49,45 +49,31 @@ def run_daily_analytics(ds: str):
     )
     """)
 
-    # Read events for that day
-    rows = cur.execute(f"""
-        SELECT symbol, market, price_usd
+    # Compute daily min, max and average price per asset and market in SQL
+    cur.execute(f"""
+        INSERT OR REPLACE INTO daily_summary
+            (summary_date, asset, currency, min_price, max_price, avg_price, count)
+        SELECT ?, symbol, market,
+               MIN(price_usd), MAX(price_usd), AVG(price_usd), COUNT(*)
         FROM {EVENTS_TABLE}
         WHERE date({EVENT_TIME_COL}) = ?
-    """, (ds,)).fetchall()
+          AND price_usd IS NOT NULL
+        GROUP BY symbol, market
+    """, (ds, ds))
+    inserted = cur.rowcount
 
-    groups = {}
-    for r in rows:
-        key = (r["symbol"], r["market"])
-        groups.setdefault(key, []).append(r["price_usd"])
-
-    inserted = 0
-    for (asset, currency), prices in groups.items():
-        prices = [p for p in prices if p is not None]
-        if not prices:
-            continue
-
-        cur.execute("""
-            INSERT OR REPLACE INTO daily_summary
-            (summary_date, asset, currency, min_price, max_price, avg_price, count)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            ds,
-            asset,
-            currency,
-            min(prices),
-            max(prices),
-            sum(prices) / len(prices),
-            len(prices)
-        ))
-        inserted += 1
+    # Count all events for that day (for the log message)
+    events_read = cur.execute(f"""
+        SELECT COUNT(*) FROM {EVENTS_TABLE}
+        WHERE date({EVENT_TIME_COL}) = ?
+    """, (ds,)).fetchone()[0]
 
     conn.commit()
     conn.close()
 
     print(f"[OK] daily_summary ensured in: {DB_PATH}")
     print(f"[OK] Groups inserted/updated for {ds}: {inserted}")
-    print(f"[INFO] Events read for {ds}: {len(rows)}")
+    print(f"[INFO] Events read for {ds}: {events_read}")
 
 
 if __name__ == "__main__":
