@@ -34,7 +34,7 @@ def run():
 
     if not records:
         print("No new Kafka messages to process.")
-        exit(0)
+        return
 
     df = pd.DataFrame(records)
 
@@ -78,3 +78,5 @@ def run():
     conn.close()
 
     print(f"Inserted {len(df)} cleaned records into SQLite.")
+if __name__ == "__main__":
+run()
