@@ -4,7 +4,7 @@
 ## 📌 Project Overview
 
 This project demonstrates a **complete data pipeline** for collecting, cleaning, storing, and analyzing **frequently updating real-world data**.  
-The pipeline combines **pseudo-streaming ingestion** with **hourly and daily batch processing**, orchestrated conceptually using **Airflow DAGs**.
+The pipeline combines **pseudo-streaming ingestion** with **hourly and daily batch processing**, orchestrated with three **Apache Airflow DAGs**.
 
 The data source is the **CryptoCompare API**, which provides real-time cryptocurrency market data. The system uses **Kafka** for streaming ingestion and **SQLite** for persistent storage and analytics.
 
@@ -19,7 +19,7 @@ The main goal is to demonstrate the ability to:
 - Clean and validate data in batch jobs  
 - Store cleaned data in a relational database  
 - Perform daily analytics and aggregations  
-- Design a pipeline suitable for Airflow orchestration  
+- Orchestrate the pipeline with Apache Airflow  
 
 ---
 
@@ -71,8 +71,9 @@ SQLite Database (daily_summary table)
 
 ### 🔹 Job 1 – Continuous Ingestion (Pseudo-Streaming)
 
-**File:** `job1.py`  
-**Type:** Continuous / long-running task  
+**File:** `src/job1_producer.py` (run by Airflow every minute)  
+**Standalone version:** `src/job1.py` (runs continuously without Airflow)  
+**DAG:** `airflow/dags/job1_dag.py`  
 
 **Responsibilities:**
 - Fetches cryptocurrency prices from the API every 60 seconds  
@@ -99,7 +100,8 @@ SQLite Database (daily_summary table)
 
 ### 🔹 Job 2 – Hourly Cleaning & Storage (Batch)
 
-**File:** `job2.py`  
+**File:** `src/job2_cleaner.py`  
+**DAG:** `airflow/dags/job2_dag.py`  
 **Schedule:** `@hourly`
 
 **Responsibilities:**
@@ -121,7 +123,8 @@ SQLite Database (daily_summary table)
 
 ### 🔹 Job 3 – Daily Analytics (Batch)
 
-**File:** `job3.py`  
+**File:** `src/job3_analytics.py`  
+**DAG:** `airflow/dags/job3_dag.py`  
 **Schedule:** `@daily`
 
 **Responsibilities:**
@@ -181,15 +184,16 @@ project/
 │ requirements.txt
 ├─ src/
 │   ├─ job1.py
-│   ├─ job2.py
-│   └─ job3.py
+│   ├─ job1_producer.py
+│   ├─ job2_cleaner.py
+│   └─ job3_analytics.py
 ├─ data/
 │   └─ app.db
 └─ airflow/
     └─ dags/
-        ├─ job1_ingestion_dag.py
-        ├─ job2_clean_store_dag.py
-        └─ job3_daily_summary_dag.py
+        ├─ job1_dag.py
+        ├─ job2_dag.py
+        └─ job3_dag.py
 ```
 
 ---
@@ -203,17 +207,17 @@ bin/kafka-server-start.sh config/server.properties
 
 ### 2️⃣ Run producer
 ```bash
-python job1.py
+python src/job1.py
 ```
 
 ### 3️⃣ Run cleaner
 ```bash
-python job2.py
+python src/job2_cleaner.py
 ```
 
 ### 4️⃣ Run daily analytics
 ```bash
-python job3.py --ds YYYY-MM-DD
+python src/job3_analytics.py --ds YYYY-MM-DD
 ```
 
 ---
@@ -233,6 +237,6 @@ This project implements a **realistic data engineering pipeline** using:
 - Kafka for streaming ingestion  
 - Batch processing for cleaning and analytics  
 - SQLite for persistent storage  
-- Airflow-ready job design  
+- Apache Airflow DAGs for scheduling  
 
 It fully satisfies the course requirements for **streaming + batch data processing** using real-world data.
