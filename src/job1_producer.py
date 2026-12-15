@@ -3,8 +3,9 @@ import time
 import requests
 from datetime import datetime
 from kafka import KafkaProducer
+import os
 
-API_KEY = "0bc999e90c1abd2685b5b485d1ea416130157882e069b6a335ad1914eb980e61"
+API_KEY = os.getenv("CRYPTOCOMPARE_API_KEY")
 API_URL = "https://min-api.cryptocompare.com/data/pricemultifull"
 
 COINS = ["BTC", "ETH", "BNB"]
