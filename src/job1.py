@@ -4,6 +4,7 @@ import pytz
 import requests
 from datetime import datetime
 from kafka import KafkaProducer
+import os
 
 # =========================
 # CONFIGURATION
